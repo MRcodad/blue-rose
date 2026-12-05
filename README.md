@@ -4,6 +4,10 @@ An animated blue rose bouquet rendered with JavaScript and WebGL. Four overlappi
 
 💙 **[Open the live site](https://mrcodad.github.io/blue-rose/)**
 
+## Preview
+
+![MR CODAD Blue Rose interactive artwork](images/blue-rose-preview.png)
+
 ## Run locally
 
 Open `index.html` in a modern browser with WebGL support. Move or drag the pointer to explore the bouquet. Use the on-screen motion button or press **Space** to pause and resume. The page adapts to small screens and respects reduced-motion preferences.
