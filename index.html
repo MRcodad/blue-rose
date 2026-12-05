@@ -7,17 +7,70 @@
 <meta name="theme-color" content="#000000">
 <title>MR CODAD — Blue Rose</title>
 <style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  :root{color-scheme:dark;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#02040b;color:#edf4ff}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;height:100%;overflow:hidden}
+  body{position:relative;background:radial-gradient(ellipse at 50% 55%,#08142a 0,#030711 38%,#02040b 76%)}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(1,3,9,.22) 100%),linear-gradient(90deg,rgba(2,4,11,.56),transparent 55%);}
+  .shade:before{content:"";position:absolute;inset:0;opacity:.34;background-image:radial-gradient(1px 1px at 14% 22%,#b9d5ff 99%,transparent),radial-gradient(1px 1px at 78% 17%,#a9c9ff 99%,transparent),radial-gradient(1px 1px at 88% 41%,#d4e5ff 99%,transparent),radial-gradient(1px 1px at 62% 72%,#93b8ff 99%,transparent),radial-gradient(1px 1px at 25% 82%,#d4e5ff 99%,transparent),radial-gradient(1px 1px at 92% 86%,#a9c9ff 99%,transparent)}
+  .brand{position:fixed;z-index:2;left:clamp(24px,7vw,104px);top:clamp(34px,10vh,104px);max-width:360px;pointer-events:none;text-shadow:0 2px 24px #02040b}
+  .eyebrow{display:flex;align-items:center;gap:10px;color:#8cb9ff;font-size:10px;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
+  .eyebrow:before{content:"";width:25px;height:1px;background:#6fa7ff;box-shadow:0 0 12px #5293ff}
+  h1{margin:20px 0 12px;font-size:clamp(46px,7vw,88px);font-weight:300;letter-spacing:-.065em;line-height:.9}
+  h1 em{display:block;color:#76aaff;font-style:normal;font-weight:600;text-shadow:0 0 36px rgba(49,119,255,.28)}
+  .tagline{max-width:280px;margin:20px 0 0;color:#aab6cb;font-size:14px;line-height:1.75;letter-spacing:.02em}
+  .controls{position:fixed;z-index:2;left:clamp(24px,7vw,104px);bottom:clamp(24px,6vh,56px);display:flex;align-items:center;gap:18px}
+  .motion{display:inline-flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid rgba(147,185,246,.28);border-radius:999px;background:rgba(8,16,32,.54);color:#e6efff;font:600 11px Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(12px);transition:background .2s,border-color .2s,transform .2s}
+  .motion:hover{background:rgba(26,49,86,.72);border-color:rgba(147,185,246,.6);transform:translateY(-1px)}
+  .motion:focus-visible{outline:2px solid #83b6ff;outline-offset:3px}
+  .motion-icon{width:8px;height:8px;border:1px solid #87b6ff;border-radius:50%;box-shadow:0 0 11px #528fff}
+  .hint{color:#7687a4;font-size:9px;letter-spacing:.18em;text-transform:uppercase}
+  .signature{position:fixed;right:clamp(24px,5vw,72px);bottom:clamp(28px,6vh,58px);color:rgba(173,196,232,.52);font-size:9px;letter-spacing:.22em;text-transform:uppercase}
+  .fallback{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;color:#dce9ff}
+  .fallback[hidden]{display:none}
+  .fallback p{max-width:430px;color:#aab6cb;line-height:1.7}
+  @media(max-width:640px){
+    .brand{top:30px;left:24px;max-width:250px}
+    h1{margin-top:16px;font-size:54px}
+    .tagline{max-width:205px;font-size:12px}
+    .controls{left:24px;bottom:24px;gap:10px}
+    .hint{max-width:110px;line-height:1.6}
+    .signature{right:22px;bottom:31px;font-size:8px;letter-spacing:.12em}
+    .shade{background:linear-gradient(180deg,rgba(2,4,11,.28),transparent 46%,rgba(2,4,11,.12))}
+  }
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div class="shade" aria-hidden="true"></div>
+<header class="brand">
+  <div class="eyebrow">MR CODAD · Botanical studies</div>
+  <h1>Blue <em>Rose</em></h1>
+  <p class="tagline">A quiet bloom in a field of light. Move your pointer to explore its form.</p>
+</header>
+<div class="controls">
+  <button class="motion" id="motion" type="button" aria-pressed="false"><span class="motion-icon" aria-hidden="true"></span><span id="motion-label">Pause motion</span></button>
+  <span class="hint">or press Space</span>
+</div>
+<div class="signature">An étude in blue</div>
+<div class="fallback" id="fallback" hidden><div><strong>WebGL is unavailable</strong><p>Please open this artwork in a browser with WebGL enabled to view its animated rose.</p></div></div>
 <script>
+(function () {
 
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+const gl = cv.getContext('webgl', { antialias: true, alpha: true });
+if (!gl) {
+  cv.hidden = true;
+  document.querySelector('.shade').hidden = true;
+  document.querySelector('.brand').hidden = true;
+  document.querySelector('.controls').hidden = true;
+  document.querySelector('.signature').hidden = true;
+  document.getElementById('fallback').hidden = false;
+  return;
+}
 
 let _s = 20261110;
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
@@ -222,14 +275,15 @@ const ROSE_BLUE = { deep: [0.035, 0.12, 0.55], royal: [0.08, 0.31, 0.94], sky: [
 
 function rosePetalPoint(o, u, v) {
   const uc = clamp(u), theta = o.az + o.twist * (1 - uc);
-  const radius = o.base + o.L * uc;
-  const width = o.W * (0.24 + 0.76 * Math.pow(Math.sin(Math.PI * uc), 0.48));
-  const side = v * width;
+  const scallop = Math.sin(uc * 10.5 + o.az * 2.0) * o.wave * Math.pow(Math.abs(v), 4);
+  const radius = o.base + o.L * uc + scallop;
+  const width = o.W * (0.16 + 0.84 * Math.pow(Math.sin(Math.PI * uc), 0.52));
+  const side = v * (width + scallop * 0.35);
   const x = Math.cos(theta) * radius - Math.sin(theta) * side;
   const y = Math.sin(theta) * radius + Math.cos(theta) * side;
-  const edgeLift = o.cup * v * v * (0.25 + 0.75 * uc);
-  const curl = o.curl * Math.exp(-Math.pow((uc - 0.9) / 0.14, 2)) * Math.abs(v);
-  const z = o.z + o.rise * uc * uc + edgeLift + curl;
+  const edgeLift = o.cup * Math.pow(Math.abs(v), 1.7) * (0.18 + 0.82 * uc);
+  const curl = o.curl * Math.exp(-Math.pow((uc - 0.86) / 0.16, 2)) * Math.abs(v);
+  const z = o.z + o.rise * uc * uc + edgeLift + curl + scallop * 0.42;
   return [x, y, z];
 }
 
@@ -239,13 +293,15 @@ function addRosePetal(fr, o, count) {
     const p = rosePetalPoint(o, u, v), du = rosePetalPoint(o, Math.min(1, u + 0.004), v), dv = rosePetalPoint(o, u, Math.min(1, v + 0.004));
     let n = norm(cross([du[0] - p[0], du[1] - p[1], du[2] - p[2]], [dv[0] - p[0], dv[1] - p[1], dv[2] - p[2]]));
     if (n[2] < 0) n = n.map(x => -x);
-    const world = fr.pt(p), light = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    const world = fr.pt(p), worldNormal = norm(fr.dir(n));
+    const light = Math.max(0, worldNormal[0] * LIGHT[0] + worldNormal[1] * LIGHT[1] + worldNormal[2] * LIGHT[2]);
     const layer = o.layer;
-    let color = mix3(ROSE_BLUE.deep, ROSE_BLUE.royal, smooth(0.05, 0.58, u) * (0.72 + 0.16 * layer));
-    color = mix3(color, ROSE_BLUE.sky, smooth(0.62, 1, av) * (0.35 + 0.25 * layer));
-    color = mix3(color, ROSE_BLUE.edge, smooth(0.91, 1, av) * 0.58 + smooth(0.94, 1, u) * 0.18);
-    const vein = 0.96 + 0.04 * Math.sin(v * 22 + u * 17 + o.az * 3);
-    const shade = (0.56 + 0.64 * light) * vein * (0.9 + 0.14 * rand());
+    let color = mix3(ROSE_BLUE.deep, ROSE_BLUE.royal, smooth(0.02, 0.7, u) * (0.68 + 0.18 * layer));
+    color = mix3(color, ROSE_BLUE.sky, smooth(0.52, 1, av) * (0.30 + 0.24 * layer));
+    color = mix3(color, ROSE_BLUE.edge, smooth(0.94, 1, av) * 0.66 + smooth(0.96, 1, u) * 0.16);
+    const vein = 0.94 + 0.06 * Math.sin(v * 25 + u * 17 + o.az * 3);
+    const highlight = Math.pow(light, 7) * 0.24;
+    const shade = (0.48 + 0.74 * light + highlight) * vein * (0.91 + 0.13 * rand());
     put(PTS, world, color.map(c => Math.min(1, c * shade)), [0, 0, 0], rand(), 0);
     if (i % 14 === 0) surfSamples.push(world);
   }
@@ -258,20 +314,36 @@ function addRosePetal(fr, o, count) {
   }
 }
 
+function addSepals(fr, size) {
+  const green = [0.12, 0.34, 0.17], tip = [0.28, 0.55, 0.24];
+  for (let k = 0; k < 5; k++) {
+    const az = k * TAU / 5 + rnd(-0.12, 0.12);
+    for (let i = 0; i < 520; i++) {
+      const u = Math.pow(rand(), 0.82), v = rnd(-1, 1), a = az + 0.18 * (1 - u);
+      const r = size * (0.13 + 0.43 * u), w = size * 0.085 * Math.sin(Math.PI * u);
+      const side = v * w, p = [Math.cos(a) * r - Math.sin(a) * side, Math.sin(a) * r + Math.cos(a) * side, size * (-0.09 - 0.10 * u + 0.035 * v * v)];
+      const c = mix3(green, tip, 0.25 + 0.45 * u), shade = 0.7 + 0.3 * Math.max(0, Math.cos(a) * LIGHT[0] + Math.sin(a) * LIGHT[1]);
+      put(PTS, fr.pt(p), c.map(x => x * shade), [0, 0, 0], rand(), 0);
+    }
+  }
+}
+
 function addRose(center, axis, size, open = 1) {
   const fr = frame(center, axis), base = rnd(0, TAU);
   const layers = [
-    { count: 7, radius: 0.02, length: 0.34, width: 0.26, z: 0.025, rise: 0.06, cup: 0.09, curl: 0.08, twist: 1.5, points: 680 },
-    { count: 9, radius: 0.10, length: 0.48, width: 0.34, z: -0.005, rise: 0.12, cup: 0.15, curl: 0.11, twist: 0.78, points: 820 },
-    { count: 12, radius: 0.22, length: 0.48 * open, width: 0.38, z: -0.035, rise: 0.17, cup: 0.20, curl: 0.14, twist: 0.25, points: 920 },
+    { count: 5, radius: 0.015, length: 0.31, width: 0.22, z: 0.045, rise: 0.08, cup: 0.085, curl: 0.12, twist: 2.05, wave: 0.012, points: 700 },
+    { count: 7, radius: 0.055, length: 0.38, width: 0.29, z: 0.018, rise: 0.105, cup: 0.12, curl: 0.13, twist: 1.28, wave: 0.016, points: 780 },
+    { count: 10, radius: 0.14, length: 0.43, width: 0.34, z: -0.018, rise: 0.14, cup: 0.16, curl: 0.16, twist: 0.62, wave: 0.021, points: 880 },
+    { count: 14, radius: 0.27, length: 0.44 * open, width: 0.36, z: -0.065, rise: 0.18, cup: 0.20, curl: 0.18, twist: 0.20, wave: 0.026, points: 980 },
   ];
+  addSepals(fr, size);
   layers.forEach((layer, li) => {
     for (let i = 0; i < layer.count; i++) {
       const az = base + (i + (li % 2) * 0.5) * TAU / layer.count + rnd(-0.08, 0.08);
       addRosePetal(fr, {
         az, base: layer.radius * size, L: layer.length * size * rnd(0.94, 1.06),
         W: layer.width * size * rnd(0.94, 1.06), z: layer.z * size,
-        rise: layer.rise * size, cup: layer.cup * size, curl: layer.curl * size,
+        rise: layer.rise * size, cup: layer.cup * size, curl: layer.curl * size, wave: layer.wave * size,
         twist: layer.twist * (1.15 - open * 0.25), layer: li,
       }, layer.points);
     }
@@ -281,9 +353,9 @@ function addRose(center, axis, size, open = 1) {
 function buildScene() {
   const root = [0.12, -2.5, -0.35];
   const flowers = [
-    { c: [-0.52, 0.80, 0.00], a: [-0.50, 0.22, 0.84], s: 1.05 },
-    { c: [0.52, 0.18, 0.28], a: [0.20, 0.06, 0.98], s: 1.12 },
-    { c: [-0.60, -0.85, 0.12], a: [-0.34, -0.20, 0.92], s: 0.96 },
+    { c: [-0.62, 0.88, 0.00], a: [-0.50, 0.22, 0.84], s: 0.92 },
+    { c: [0.50, 0.16, 0.34], a: [0.20, 0.06, 0.98], s: 1.25 },
+    { c: [-0.50, -0.94, 0.12], a: [-0.34, -0.20, 0.92], s: 0.88 },
   ];
   const bud = { c: [0.42, 1.24, -0.24], a: [0.30, 0.88, 0.36], s: 0.66 };
   for (const f of [...flowers, bud]) {
@@ -340,13 +412,13 @@ void main(){
   gl_PointSize = uPs * 6.0 / w;
   vC = vec4(aCol, uAlpha * (1.0 - 0.45*tip));
 }`;
-const FS = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; }`;
+const FS = `precision mediump float; varying vec4 vC; uniform float uRound; void main(){ if(uRound>0.5){ vec2 d=gl_PointCoord-vec2(0.5); float r=dot(d,d); if(r>0.25) discard; float edge=1.0-smoothstep(0.18,0.25,r); gl_FragColor=vec4(vC.rgb,vC.a*edge); } else { gl_FragColor=vC; } }`;
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
 const prog = gl.createProgram();
 gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
 gl.linkProgram(prog); gl.useProgram(prog);
 const loc = {}; for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
-const U = {}; for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
+const U = {}; for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uRound']) U[n] = gl.getUniformLocation(prog, n);
 
 function buf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b, n: arr.length / 11 }; }
 const B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN) };
@@ -368,8 +440,18 @@ addEventListener('resize', resize); resize();
 
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; });
-let paused = false, t = 0, last = performance.now();
-addEventListener('keydown', e => { if (e.key === ' ') { paused = !paused; e.preventDefault(); } });
+const motionButton = document.getElementById('motion'), motionLabel = document.getElementById('motion-label');
+let paused = matchMedia('(prefers-reduced-motion: reduce)').matches, t = 0, last = performance.now();
+function setPaused(value) {
+  paused = value;
+  motionButton.setAttribute('aria-pressed', String(paused));
+  motionLabel.textContent = paused ? 'Resume motion' : 'Pause motion';
+}
+setPaused(paused);
+motionButton.addEventListener('click', () => setPaused(!paused));
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target !== motionButton) { e.preventDefault(); setPaused(!paused); }
+});
 
 function frameLoop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!paused) t += dt;
@@ -379,7 +461,7 @@ function frameLoop(now) {
   const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
   const asp = cv.width / cv.height;
   gl.depthMask(true);
-  gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.uniformMatrix3fv(U.uR, false, R);
   gl.uniform1f(U.uT, t); gl.uniform1f(U.uAsp, asp);
@@ -387,11 +469,12 @@ function frameLoop(now) {
   gl.uniform1f(U.uPs, Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.5));
   gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
 
-  gl.disable(gl.BLEND); gl.depthMask(true);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true);
+  gl.uniform1f(U.uRound, 1);
   gl.uniform1f(U.uAlpha, 1); gl.uniform1f(U.uBias, 0);
   bind(B.pts); gl.drawArrays(gl.POINTS, 0, B.pts.n);
 
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.depthMask(false); gl.uniform1f(U.uRound, 0);
   gl.uniform1f(U.uAlpha, 0.2);
   bind(B.conn); gl.drawArrays(gl.LINES, 0, B.conn.n);
   gl.uniform1f(U.uAlpha, 0.7); gl.uniform1f(U.uBias, 0.004);
@@ -399,6 +482,7 @@ function frameLoop(now) {
   requestAnimationFrame(frameLoop);
 }
 requestAnimationFrame(frameLoop);
+})();
 </script>
 </body>
 </html>

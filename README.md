@@ -1,12 +1,12 @@
 # MR CODAD — Blue Rose
 
-An animated blue rose bouquet rendered with JavaScript and WebGL. The point based artwork includes layered blue petals, a bud, green leaves, gentle motion, and pointer controlled viewing.
+An animated blue rose bouquet rendered with JavaScript and WebGL. Four overlapping petal layers, curled edges, blue-to-ice highlights, green sepals, and gentle motion give the rose more depth and shape.
 
 💙 **[Open the live site](https://mrcodad.github.io/blue-rose/)**
 
 ## Run locally
 
-Open `index.html` in a modern browser with WebGL support. Move the pointer to change the viewing angle and press **Space** to pause or resume.
+Open `index.html` in a modern browser with WebGL support. Move or drag the pointer to explore the bouquet. Use the on-screen motion button or press **Space** to pause and resume. The page adapts to small screens and respects reduced-motion preferences.
 
 ## Publish with GitHub Pages
 
@@ -14,6 +14,6 @@ Push this folder's contents to the `main` branch of a GitHub repository. In **Se
 
 ## فارسی
 
-این نسخهٔ مستقل، یک دسته‌گل رز آبی متحرک است که با JavaScript و WebGL ساخته شده. برای تغییر زاویهٔ دید نشانگر را حرکت دهید و برای توقف یا ادامهٔ پویانمایی کلید **Space** را فشار دهید.
+این نسخهٔ مستقل، دسته‌گل رز آبی را با چهار لایهٔ گلبرگ، لبه‌های خمیده و درخشش آبی تا یخی با JavaScript و WebGL نمایش می‌دهد. نشانگر را حرکت دهید یا روی صفحه بکشید تا زاویهٔ دید تغییر کند. برای توقف یا ادامهٔ حرکت از دکمهٔ صفحه یا کلید **Space** استفاده کنید.
 
 برای انتشار، محتوای این پوشه را در شاخهٔ `main` مخزن جدید قرار دهید و در **Settings → Pages**، گزینهٔ **Deploy from a branch**، شاخهٔ `main` و پوشهٔ `/(root)` را انتخاب کنید.
